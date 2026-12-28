@@ -1,0 +1,35 @@
+Package: haidR
+Title: An R Package and Tutorial Companion for Undergraduate Biological Science Students
+Version: 0.1.0
+Authors@R: 
+    person(given = "Haider Ali",
+           family = "Iqbal",
+           role = c("aut", "cre"),
+           email = "haideraliiqbal04@gmail.com")
+Description: A work-in-progress R package and textbook-style tutorial companion 
+    designed to teach undergraduate biological science students reproducible data 
+    hygiene, wrangling, visualisation, and statistical testing. Built around real 
+    biological and clinical workflows from the undergraduate dissertation 
+    "Biological Sex Differences and the Limits of Human Endurance: A Bioinformatics 
+    Approach to Ultramarathon Data", using packages such as tidyverse, rstatix, 
+    janitor, here, viridisLite, and nhanesA.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
+Imports: 
+    dplyr,
+    ggplot2,
+    here,
+    janitor,
+    readr,
+    rstatix,
+    stats,
+    stringr,
+    tidyr,
+    viridisLite
+Suggests: 
+    knitr,
+    nhanesA,
+    rmarkdown
+VignetteBuilder: knitr
