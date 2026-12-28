@@ -17,7 +17,7 @@ The planned curriculum and package structure covers:
 - **Workspace and Data Hygiene:** Setting up reproducible RStudio projects with `here`, importing CSV files, and standardising column names with `janitor`.
 - **Data Wrangling:** Cleaning messy strings (`parse_number`, `str_extract`), standardising units with `case_when`, filtering records (`filter`), and handling missing data (`drop_na`).
 - **Data Visualisation:** Building clear, colourblind-friendly figures with `ggplot2` and `viridisLite`, binning continuous variables (`cut`), creating grouped summaries (`group_by`, `summarise`), and plotting error bars (SD vs SEM).
-- **Statistical Testing and Defensive Programming:** Checking normality with safety-guarded wrapper functions around `shapiro.test()` and running Welch's two-sample t-tests.
+- **Statistical Testing and Defensive Programming:** Checking normality with safety-guarded wrapper functions around `shapiro.test()` (`shapiro_safe()`, reporting `n_raw`, `n_na`, and `n_used`) and running Welch's two-sample t-tests.
 - **Clinical and Multivariate Analysis:** Merging multi-panel NHANES tables (`left_join`), calculating LDL cholesterol via the Friedewald equation, and running Principal Component Analysis (`prcomp`).
 
 ## Core Packages Used
@@ -32,10 +32,13 @@ The planned curriculum and package structure covers:
 ## Repository Roadmap
 
 - [x] Initialise repository and `README.md`
-- [ ] Add `DESCRIPTION` file and package metadata
-- [ ] Upload tutorial vignettes (`vignettes/`) covering data hygiene, visualisation, statistics, and clinical workflows
-- [ ] Add student-friendly wrapper functions (`R/`) and example biological datasets (`data/`)
+- [x] Add `DESCRIPTION` file and package metadata
+- [x] Add MIT `LICENSE` file
+- [x] Add `vignettes/chapter_1_data_hygiene.Rmd`
+- [x] Add `R/shapiro_safe.R` helper with `roxygen2` documentation
+- [ ] Add remaining tutorial vignettes (visualisation, statistics, and clinical workflows)
+- [ ] Add example biological datasets (`data/`) and package build artefacts (`NAMESPACE`, `man/`) as needed
 
 ## How to Use This Repository
 
-While `haidR` is under active development, you can browse the `.Rmd` tutorial chapters directly in the `vignettes/` folder (as they are added) or copy code snippets into your own RStudio scripts to follow along step by step.
+While `haidR` is under active development, you can browse the `.Rmd` tutorial chapters directly in the `vignettes/` folder or inspect the helper functions in `R/` and adapt them in RStudio.
