@@ -6,6 +6,7 @@ Authors@R:
            family = "Iqbal",
            role = c("aut", "cre"),
            email = "haideraliiqbal04@gmail.com")
+
 Description: A work-in-progress R package and textbook-style tutorial companion 
     designed to teach undergraduate biological science students reproducible data 
     hygiene, wrangling, visualisation, and statistical testing. Built around real 
@@ -13,8 +14,11 @@ Description: A work-in-progress R package and textbook-style tutorial companion
     "Biological Sex Differences and the Limits of Human Endurance: A Bioinformatics 
     Approach to Ultramarathon Data", using packages such as tidyverse, rstatix, 
     janitor, here, viridisLite, and nhanesA.
+
 License: MIT + file LICENSE
+
 Encoding: UTF-8
+
 Imports: 
     dplyr,
     ggplot2,
@@ -26,8 +30,10 @@ Imports:
     stringr,
     tidyr,
     viridisLite
+
 Suggests: 
     knitr,
     nhanesA,
     rmarkdown
+
 VignetteBuilder: knitr
