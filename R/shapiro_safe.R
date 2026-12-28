@@ -1,7 +1,7 @@
 # ==========================================================
 # Safe Shapiro-Wilk Normality Test Helper (shapiro_safe)
 # ==========================================================
-#
+
 # What the Shapiro-Wilk test is:
 #   A statistical test for normality that checks whether a numeric
 #   vector (for example, ultramarathon speeds or biomarker levels) is
@@ -10,7 +10,7 @@
 #   decide whether parametric methods (such as a standard t-test) are
 #   reasonable or whether non-parametric tests and visual checks
 #   (histograms, Q-Q plots) are safer.
-#
+
 # Why we run a "safe" version:
 #   Calling shapiro.test() directly on raw student datasets often
 #   breaks or produces confusing errors:
@@ -19,10 +19,9 @@
 #     - Very large cohorts (such as multi-year ultramarathon tables
 #       with > 5,000 rows) hit sample-size limits in base R, and at
 #       huge n even trivial deviations become significant.
-#
-#
 
-# Safely run a Shapiro-Wilk test on a numeric vector
+# Safely run a Shapiro-Wilk test on a numeric vector:
+
 shapiro_safe <- function(vec) {
   vec <- vec[!is.na(vec)]
   n <- length(vec)
