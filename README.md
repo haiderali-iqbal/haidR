@@ -49,4 +49,8 @@ The repository structure and workflow-first teaching style of `haidR` were inspi
 
 ## How to Use This Repository
 
-While `haidR` is under active development, you can browse the `.Rmd` tutorial chapters directly in the `vignettes/` folder or inspect the helper functions in `R/` and adapt them in RStudio.
+`haidR` is maintained manually via a browser-friendly, `roxygen2`-free workflow and does not currently include a `NAMESPACE` file or `man/` documentation, so treat it as a tutorial and helper repository rather than a CRAN-style installable package.
+
+- Open the repository locally as an RStudio project so `here::here()` resolves to the repository root.
+- Source the helper functions directly from `R/` (such as `R/shapiro_safe.R` and `R/calc_se.R`) and adapt them in your scripts.
+- Browse and knit the `.Rmd` tutorial chapters in `vignettes/` (keeping `nhanesA` in mind for optional live queries).
