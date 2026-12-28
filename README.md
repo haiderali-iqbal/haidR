@@ -41,7 +41,7 @@ The curriculum and package structure cover:
 - [x] Add `vignettes/chapter_3_statistics.Rmd`
 - [x] Add `vignettes/chapter_4_nhanes_and_pca.Rmd`
 - [x] Add `data/README.md` documenting local datasets
-- [ ] Audit `DESCRIPTION` dependencies and run a local RStudio smoke test
+- [x] Audit `DESCRIPTION` dependencies and run a local RStudio smoke test
 
 ## Acknowledgements
 
