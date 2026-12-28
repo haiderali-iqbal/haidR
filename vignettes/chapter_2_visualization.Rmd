@@ -1,0 +1,131 @@
+---
+title: "Chapter 2: Data Visualisation in R"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Chapter 2: Data Visualisation in R}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+# Why Visualise First?
+
+Summary tables hide structure. In endurance and clinical datasets, distributions are often skewed, sample sizes differ sharply between groups, and repeated observations from the same athlete or participant can distort a naive chart.
+
+This chapter follows the plotting workflow from `Updated_Code_Wk19.qmd` using `ggplot2` and `viridisLite` (which uses colourblind-friendly palettes).
+
+```{r packages}
+library(tidyverse)
+library(viridisLite)
+library(here)
+```
+
+# Histograms and Checking for Repeated Measures
+
+When plotting race distances or finishing speeds, always note whether rows are unique individuals or multiple race entries from the same athlete.
+
+```{r histogram-example, eval = FALSE}
+data |>
+  filter(distance_when_units_km <= 300) |>
+  ggplot(aes(x = distance_when_units_km, fill = athlete_gender)) +
+  geom_histogram(binwidth = 5, colour = "black") +
+  scale_fill_viridis_d(
+    option = "D",
+    name = "Sex",
+    labels = c("F" = "Female", "M" = "Male")
+  ) +
+  labs(
+    title = "Ultramarathon Distance Distribution (<= 300 km)",
+    x = "Race Distance (km)",
+    y = "Number of Entries"
+  ) +
+  theme_minimal()
+```
+
+# Binning Continuous Variables and Grouped Summaries
+
+To compare average speed across race categories, bin continuous distances with `cut()`, summarise with `group_by()` and `summarise()`, and filter out tiny groups before plotting.
+
+```{r binned-summary, eval = FALSE}
+bins <- c(45, 60, 80, 100, 120, 150, 200, 300, 400, 500, Inf)
+labels <- c(
+  "50-60km", "60-80km", "80-100km", "100-120km", "120-150km",
+  "150-200km", "200-300km", "300-400km", "400-500km", "500+km"
+)
+
+speed_summary <- data |>
+  filter(
+    year_of_event %in% 2013:2022,
+    !is.na(athlete_average_speed),
+    athlete_gender %in% c("M", "F"),
+    distance_when_units_km >= 45,
+    distance_when_units_km < 500
+  ) |>
+  mutate(
+    distance_group = cut(
+      distance_when_units_km,
+      breaks = bins,
+      labels = labels,
+      right = FALSE,
+      include.lowest = TRUE
+    )
+  ) |>
+  group_by(distance_group, athlete_gender) |>
+  summarise(
+    avg_speed = mean(athlete_average_speed, na.rm = TRUE),
+    sd_speed = sd(athlete_average_speed, na.rm = TRUE),
+    n_runs = n(),
+    .groups = "drop"
+  ) |>
+  filter(n_runs >= 10)
+```
+
+# Error Bars: SD vs SEM
+
+* **Standard Deviation (SD)** shows how spread out individual observations are around the mean. Use SD when describing the sample itself.
+* **Standard Error of the Mean (SEM)**, calculated as `sd / sqrt(n)`, shows how precise the estimated mean is. It shrinks as `n` grows, so do not confuse it with biological spread.
+
+```{r sd-bars, eval = FALSE}
+ggplot(speed_summary, aes(x = distance_group, y = avg_speed, fill = athlete_gender)) +
+  geom_bar(stat = "identity", position = position_dodge(width = 0.8), width = 0.7) +
+  geom_errorbar(
+    aes(ymin = avg_speed - sd_speed, ymax = avg_speed + sd_speed),
+    position = position_dodge(width = 0.8),
+    width = 0.2,
+    colour = "black"
+  ) +
+  scale_fill_viridis_d(
+    option = "D",
+    name = "Sex",
+    labels = c("F" = "Female", "M" = "Male")
+  ) +
+  labs(
+    title = "Average Ultramarathon Speed by Distance and Sex",
+    subtitle = "Error bars show Standard Deviation (SD); groups with n >= 10.",
+    x = "Race Distance (km)",
+    y = "Average Speed (km/h)"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+# Saving Publication-Ready Figures
+
+Use `ggsave()` with explicit dimensions and `dpi = 300` so figures stay crisp in reports and dissertations.
+
+```{r save-plot, eval = FALSE}
+ggsave(
+  filename = "Figure_3_Speed_Distance_SD.png",
+  plot = last_plot(),
+  device = "png",
+  width = 10,
+  height = 6,
+  dpi = 300
+)
+```
