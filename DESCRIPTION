@@ -15,8 +15,6 @@ Description: A work-in-progress R package and textbook-style tutorial companion
     janitor, here, viridisLite, and nhanesA.
 License: MIT + file LICENSE
 Encoding: UTF-8
-Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 Imports: 
     dplyr,
     ggplot2,
