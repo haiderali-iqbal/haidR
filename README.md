@@ -12,12 +12,12 @@ Inspired by the workflow-first approach of BrykLab's `huddR`, I started building
 
 Rather than treating coding as an abstract computer science exercise, every chapter and helper function is built around genuine biological and clinical datasets drawn directly from my undergraduate research project (*Biological Sex Differences and the Limits of Human Endurance: A Bioinformatics Approach to Ultramarathon Data*), including ultramarathon endurance records and NHANES clinical lipid panels.
 
-The planned curriculum and package structure covers:
+The curriculum and package structure cover:
 
 - **Workspace and Data Hygiene:** Setting up reproducible RStudio projects with `here`, importing CSV files, and standardising column names with `janitor`.
 - **Data Wrangling:** Cleaning messy strings (`parse_number`, `str_extract`), standardising units with `case_when`, filtering records (`filter`), and handling missing data (`drop_na`).
 - **Data Visualisation:** Building clear, colourblind-friendly figures with `ggplot2` and `viridisLite`, binning continuous variables (`cut`), creating grouped summaries (`group_by`, `summarise`), and plotting error bars (SD vs SEM).
-- **Statistical Testing and Defensive Programming:** Checking normality with safety-guarded wrapper functions around `shapiro.test()` (`shapiro_safe()`, reporting `n_raw`, `n_na`, and `n_used`) and running Welch's two-sample t-tests.
+- **Statistical Testing and Defensive Programming:** Checking normality with `shapiro_safe()` (a dissertation-style helper around `shapiro.test()` that drops `NA` values, warns on small samples, and samples large vectors) and running Welch's two-sample t-tests.
 - **Clinical and Multivariate Analysis:** Merging multi-panel NHANES tables (`left_join`), calculating LDL cholesterol via the Friedewald equation, and running Principal Component Analysis (`prcomp`).
 
 ## Core Packages Used
@@ -34,10 +34,11 @@ The planned curriculum and package structure covers:
 - [x] Initialise repository and `README.md`
 - [x] Add `DESCRIPTION` file and package metadata
 - [x] Add MIT `LICENSE` file
+- [x] Add `R/shapiro_safe.R` dissertation-style helper with explanatory comments
 - [x] Add `vignettes/chapter_1_data_hygiene.Rmd`
-- [x] Add `R/shapiro_safe.R` helper with `roxygen2` documentation
-- [ ] Add remaining tutorial vignettes (visualisation, statistics, and clinical workflows)
-- [ ] Add example biological datasets (`data/`) and package build artefacts (`NAMESPACE`, `man/`) as needed
+- [x] Add `vignettes/chapter_2_visualization.Rmd`
+- [x] Add `vignettes/chapter_3_statistics.Rmd`
+- [ ] Add example biological datasets (`data/`) and any optional package build artefacts as needed
 
 ## How to Use This Repository
 
