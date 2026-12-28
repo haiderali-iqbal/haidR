@@ -16,7 +16,7 @@ knitr::opts_chunk$set(
 
 # Merging NHANES Panels
 
-In `Updated_Code_Wk19.qmd`, demographics and lipid panels are fetched with `nhanesA`, standardised with `janitor::clean_names()`, and joined on `seqn`.
+In the original file that these snippets are sourced from, demographics and lipid panels are fetched with `nhanesA`, standardised with `janitor::clean_names()`, and joined on `seqn`.
 
 **Why this exists for undergraduate students:** Real clinical datasets rarely arrive as a single tidy table. Students often lose track of participant IDs or accidentally duplicate rows when binding columns side by side instead of joining on `seqn`. Using `left_join()` keeps the demographic spine intact, and checking completeness early prevents silent bias in downstream summaries.
 
