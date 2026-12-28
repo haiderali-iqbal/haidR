@@ -20,10 +20,8 @@
 #       with > 5,000 rows) hit sample-size limits in base R, and at
 #       huge n even trivial deviations become significant.
 #
-# This helper replaces the earlier roxygen2 wrapper with the direct
-# dissertation style from Updated_Code_Wk19.qmd, keeping basic
-# guardrails without extra package-tooling overhead.
 #
+
 # Safely run a Shapiro-Wilk test on a numeric vector
 shapiro_safe <- function(vec) {
   vec <- vec[!is.na(vec)]
