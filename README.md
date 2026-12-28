@@ -35,10 +35,13 @@ The curriculum and package structure cover:
 - [x] Add `DESCRIPTION` file and package metadata
 - [x] Add MIT `LICENSE` file
 - [x] Add `R/shapiro_safe.R` dissertation-style helper with explanatory comments
+- [x] Add `R/calc_se.R` helper for SEM error bars with explanatory notes
 - [x] Add `vignettes/chapter_1_data_hygiene.Rmd`
 - [x] Add `vignettes/chapter_2_visualization.Rmd`
 - [x] Add `vignettes/chapter_3_statistics.Rmd`
-- [ ] Add example biological datasets (`data/`) and any optional package build artefacts as needed
+- [x] Add `vignettes/chapter_4_nhanes_and_pca.Rmd`
+- [x] Add `data/README.md` documenting local datasets
+- [ ] Audit `DESCRIPTION` dependencies and run a local RStudio smoke test
 
 ## Acknowledgements
 
