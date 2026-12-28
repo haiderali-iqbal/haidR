@@ -40,6 +40,10 @@ The curriculum and package structure cover:
 - [x] Add `vignettes/chapter_3_statistics.Rmd`
 - [ ] Add example biological datasets (`data/`) and any optional package build artefacts as needed
 
+## Acknowledgements
+
+The repository structure and workflow-first teaching style of `haidR` were inspired by BrykLab's `huddR` (Jarek Bryk, MIT License). All biomedical examples, scripts, and tutorial chapters in this repository are maintained separately for `haidR`, and are owned by Haider Ali Iqbal.
+
 ## How to Use This Repository
 
 While `haidR` is under active development, you can browse the `.Rmd` tutorial chapters directly in the `vignettes/` folder or inspect the helper functions in `R/` and adapt them in RStudio.
