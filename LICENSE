@@ -1,2 +1,15 @@
-YEAR: 2026
-COPYRIGHT HOLDER: Haider Ali Iqbal
+MIT License
+
+Copyright (c) 2026 Haider Ali Iqbal
+
+Anyone who receives a copy of this code and its accompanying notes may freely
+use, study, adapt, merge, publish, share, or distribute it, including for
+commercial work, provided that this notice and the copyright line above stay
+intact in copies or substantial parts of the repository.
+
+This repository is shared as is, with no express or implied warranties of any
+kind, including fitness for a particular purpose or non-infringement. In no
+event is the author liable for claims, losses, or damages arising from using or
+modifying it.
+
+Workflow inspiration: BrykLab's huddR (MIT-licensed work by Jarek Bryk, 2025).
