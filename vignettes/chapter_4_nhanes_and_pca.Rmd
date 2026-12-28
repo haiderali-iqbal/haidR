@@ -16,7 +16,9 @@ knitr::opts_chunk$set(
 
 # Merging NHANES Panels
 
-In `Updated_Code_Wk19.qmd`, demographics and lipid panels are pulled with `nhanesA`, standardised with `janitor::clean_names()`, and joined on `seqn`[cite: 1].
+In `Updated_Code_Wk19.qmd`, demographics and lipid panels are fetched with `nhanesA`, standardised with `janitor::clean_names()`, and joined on `seqn`.
+
+**Why this exists for undergraduate students:** Real clinical datasets rarely arrive as a single tidy table. Students often lose track of participant IDs or accidentally duplicate rows when binding columns side by side instead of joining on `seqn`. Using `left_join()` keeps the demographic spine intact, and checking completeness early prevents silent bias in downstream summaries.
 
 ```{r nhanes-load, eval = FALSE}
 library(tidyverse)
@@ -37,7 +39,9 @@ nhanes_data <- demo |>
 
 # Friedewald LDL and Attrition Checks
 
-The Friedewald equation (`lbxtc - lbdhdd - lbxtr / 5`) is only valid when triglycerides are below `400 mg/dL`[cite: 1]. Track how many rows are dropped at each filter so your methods section matches the code.
+The Friedewald equation (`lbxtc - lbdhdd - lbxtr / 5`) estimates LDL cholesterol when triglycerides are below `400 mg/dL`.
+
+**Why this exists for undergraduate students:** Learners frequently treat derived clinical formulas as universal constants without checking their domain of validity. Recording row counts before and after the triglyceride threshold keeps your methods section honest and makes sample attrition easy to audit.
 
 ```{r nhanes-ldl, eval = FALSE}
 rows_before_trig <- nrow(nhanes_data)
@@ -68,7 +72,9 @@ cat("Dropped at triglyceride filter:", rows_before_trig - nrow(nhanes_comparison
 
 # Custom Age Bins and Faceted Lipid Benchmarks
 
-Group adults into 5-year bands from age 25 upward while keeping under-25s in `U25`, then match the `Lipid_Metric` factor levels to the exact summary column names[cite: 1].
+This section groups adults into five-year bands from age 25 upward (keeping under-25s in `U25`) and plots four lipid metrics side by side.
+
+**Why this exists for undergraduate students:** Pivoting wide summary tables into long format is a common stumbling block in `ggplot2`, especially when `facet_wrap()` uses `scales = "free_y"`. Matching the `Lipid_Metric` factor levels to the exact `summarise()` column names avoids empty or dropped panels.
 
 ```{r nhanes-summary-plot, eval = FALSE}
 bins_ge25 <- c(25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, Inf)
@@ -146,14 +152,18 @@ ggplot(df_long_custom_groups, aes(x = custom_age_group, y = Average_Value_mg_dL,
 
 # PCA on Lipid Variables
 
-Standardise variables (`center = TRUE, scale. = TRUE`) before running `prcomp()` so cholesterol and triglycerides do not overpower smaller-scale markers[cite: 1].
+Principal component analysis summarises correlated lipid markers into orthogonal axes so you can inspect broad clustering without running dozens of separate tests.
+
+**Why this exists for undergraduate students:** Passing unscaled clinical variables into `prcomp()` lets large-magnitude markers (such as triglycerides or total cholesterol) dominate the variance. Setting `center = TRUE, scale. = TRUE` puts every variable on a comparable footing, and plotting 95% ellipses helps show overlap rather than implying hard boundaries.
 
 ```{r pca-lipids, eval = FALSE}
+lipid_cols <- c("total_cholesterol", "hdl_cholesterol", "triglycerides", "ldl_calculated")
+
 df_pca <- nhanes_comparison_data |>
-  select(gender, total_cholesterol, hdl_cholesterol, triglycerides, ldl_calculated) |>
+  select(gender, all_of(lipid_cols)) |>
   drop_na()
 
-pca_results <- prcomp(df_pca[, -1], center = TRUE, scale. = TRUE)
+pca_results <- prcomp(df_pca[, lipid_cols], center = TRUE, scale. = TRUE)
 summary(pca_results)
 
 pca_df <- as.data.frame(pca_results$x)
