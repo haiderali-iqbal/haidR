@@ -1,0 +1,87 @@
+---
+title: "Chapter 1: Workspace Setup, Data Ingestion, and Hygiene"
+author: "Haider Ali Iqbal"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Chapter 1: Workspace Setup, Data Ingestion, and Hygiene}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  eval = FALSE
+)
+```
+
+## 1. Why Data Hygiene Comes First
+
+In undergraduate biological science practicals, datasets are often handed out as pre-cleaned spreadsheets ready for an immediate t-test. Real clinical and physiological records rarely arrive in that state. Column headers contain spaces or special characters, numerical values are mixed with text units (`"100 km"` or `"50 mi"`), and impossible biological entries (such as negative ages or missing sex records) sit alongside valid observations.
+
+This chapter walks through the foundational data-hygiene pipeline used in *Biological Sex Differences and the Limits of Human Endurance: A Bioinformatics Approach to Ultramarathon Data*.
+
+## 2. Reproducible Paths with `here` and Core Libraries
+
+Never hard-code personal file paths like `"C:/Users/Name/Desktop/data.csv"`. Instead, work inside an RStudio Project (`.Rproj`) and use `here::here()` so paths resolve reliably on any computer.
+
+```{r load-packages}
+library(tidyverse)
+library(janitor)
+library(here)
+```
+
+## 3. Importing and Standardising Column Names
+
+`readr::read_csv()` imports flat files cleanly without converting strings into unwanted factors, while `janitor::clean_names()` converts messy column headers into consistent `snake_case`.
+
+```{r import-clean}
+raw_ultra <- read_csv(here("data-raw", "ultramarathon_records.csv")) |>
+  clean_names()
+
+# Inspect the standardised structure
+glimpse(raw_ultra)
+```
+
+## 4. Parsing Strings and Standardising Units
+
+Real-world race logs frequently store distances as character strings mixing kilometres and miles (for example, `"100 km"` vs `"50 miles"`). Using `stringr::str_detect()` alongside `readr::parse_number()` and `dplyr::case_when()` lets us extract the numeric value and convert every distance to kilometres in a single, auditable step.
+
+```{r parse-units}
+clean_ultra <- raw_ultra |>
+  mutate(
+    raw_distance_num = parse_number(race_distance),
+    distance_km = case_when(
+      str_detect(race_distance, regex("mi", ignore_case = TRUE)) ~ raw_distance_num * 1.60934,
+      str_detect(race_distance, regex("km", ignore_case = TRUE)) ~ raw_distance_num,
+      TRUE ~ NA_real_
+    )
+  )
+```
+
+## 5. Filtering Valid Biological Observations
+
+Before running statistical summaries, remove rows missing critical grouping variables (such as biological sex or finishing time) and filter out implausible values.
+
+```{r filter-records}
+analysis_ready <- clean_ultra |>
+  drop_na(sex, finish_time_hours, distance_km) |>
+  filter(
+    sex %in% c("F", "M"),
+    age >= 18,
+    age <= 100,
+    finish_time_hours > 0
+  )
+
+# Confirm sample sizes per group
+analysis_ready |>
+  count(sex)
+```
+
+## Summary Checklist
+
+- **Project structure:** Keep raw data read-only and reference files with `here::here()`.
+- **Header hygiene:** Standardise names immediately with `janitor::clean_names()`.
+- **Explicit conversions:** Parse text units into numeric columns with `parse_number()` and `case_when()`.
+- **Documented exclusions:** Use `drop_na()` and `filter()` explicitly so every removed observation is reproducible.
