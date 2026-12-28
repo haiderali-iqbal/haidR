@@ -1,0 +1,172 @@
+---
+title: "Chapter 4: NHANES Lipid Panels and PCA"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Chapter 4: NHANES Lipid Panels and PCA}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+# Merging NHANES Panels
+
+In `Updated_Code_Wk19.qmd`, demographics and lipid panels are pulled with `nhanesA`, standardised with `janitor::clean_names()`, and joined on `seqn`[cite: 1].
+
+```{r nhanes-load, eval = FALSE}
+library(tidyverse)
+library(janitor)
+library(nhanesA)
+
+demo  <- nhanes("DEMO_H")   |> clean_names()
+tchol <- nhanes("TCHOL_H")  |> clean_names()
+hdl   <- nhanes("HDL_H")    |> clean_names()
+trig  <- nhanes("TRIGLY_H") |> clean_names()
+
+nhanes_data <- demo |>
+  left_join(tchol, by = "seqn") |>
+  left_join(hdl,   by = "seqn") |>
+  left_join(trig,  by = "seqn") |>
+  drop_na(ridageyr, riagendr, lbxtc, lbdhdd, lbxtr)
+```
+
+# Friedewald LDL and Attrition Checks
+
+The Friedewald equation (`lbxtc - lbdhdd - lbxtr / 5`) is only valid when triglycerides are below `400 mg/dL`[cite: 1]. Track how many rows are dropped at each filter so your methods section matches the code.
+
+```{r nhanes-ldl, eval = FALSE}
+rows_before_trig <- nrow(nhanes_data)
+
+nhanes_comparison_data <- nhanes_data |>
+  filter(lbxtr < 400) |>
+  mutate(
+    ldl_calculated = lbxtc - lbdhdd - (lbxtr / 5),
+    gender = case_when(
+      riagendr == "Male" ~ "M",
+      riagendr == "Female" ~ "F",
+      TRUE ~ NA_character_
+    )
+  ) |>
+  drop_na(ldl_calculated, gender) |>
+  transmute(
+    seqn,
+    age = ridageyr,
+    gender,
+    total_cholesterol = lbxtc,
+    hdl_cholesterol = lbdhdd,
+    triglycerides = lbxtr,
+    ldl_calculated
+  )
+
+cat("Dropped at triglyceride filter:", rows_before_trig - nrow(nhanes_comparison_data), "\n")
+```
+
+# Custom Age Bins and Faceted Lipid Benchmarks
+
+Group adults into 5-year bands from age 25 upward while keeping under-25s in `U25`, then match the `Lipid_Metric` factor levels to the exact summary column names[cite: 1].
+
+```{r nhanes-summary-plot, eval = FALSE}
+bins_ge25 <- c(25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, Inf)
+labels_ge25 <- c(
+  "25-29", "30-34", "35-39", "40-44", "45-49", "50-54",
+  "55-59", "60-64", "65-69", "70-74", "75-79", "80+"
+)
+
+nhanes_custom_age_summary <- nhanes_data |>
+  filter(lbxtr < 400) |>
+  mutate(
+    ldl_calculated = lbxtc - lbdhdd - (lbxtr / 5),
+    gender = case_when(
+      riagendr == "Male" ~ "M",
+      riagendr == "Female" ~ "F",
+      TRUE ~ NA_character_
+    ),
+    custom_age_group = case_when(
+      ridageyr < 25 ~ "U25",
+      ridageyr >= 25 ~ as.character(cut(
+        ridageyr,
+        breaks = bins_ge25,
+        labels = labels_ge25,
+        right = FALSE
+      )),
+      TRUE ~ NA_character_
+    )
+  ) |>
+  drop_na(ldl_calculated, gender, custom_age_group) |>
+  group_by(custom_age_group, gender) |>
+  summarise(
+    "Avg. Total Chol." = round(mean(lbxtc, na.rm = TRUE), 2),
+    "Avg. HDL" = round(mean(lbdhdd, na.rm = TRUE), 2),
+    "Avg. Triglycerides" = round(mean(lbxtr, na.rm = TRUE), 2),
+    "Avg. LDL (Calc.)" = round(mean(ldl_calculated, na.rm = TRUE), 2),
+    N = n(),
+    .groups = "drop"
+  )
+
+df_long_custom_groups <- nhanes_custom_age_summary |>
+  pivot_longer(
+    cols = starts_with("Avg."),
+    names_to = "Lipid_Metric",
+    values_to = "Average_Value_mg_dL"
+  ) |>
+  mutate(
+    custom_age_group = factor(
+      custom_age_group,
+      levels = c("U25", labels_ge25)
+    ),
+    Lipid_Metric = factor(
+      Lipid_Metric,
+      levels = c(
+        "Avg. Total Chol.",
+        "Avg. HDL",
+        "Avg. Triglycerides",
+        "Avg. LDL (Calc.)"
+      )
+    ),
+    gender = factor(gender, levels = c("M", "F"), labels = c("Male", "Female"))
+  )
+
+ggplot(df_long_custom_groups, aes(x = custom_age_group, y = Average_Value_mg_dL, fill = gender)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  facet_wrap(~ Lipid_Metric, scales = "free_y", ncol = 2) +
+  scale_fill_viridis_d(option = "D", name = "Sex") +
+  labs(
+    title = "Average NHANES Lipid Values by Age Group and Sex",
+    x = "Age Group",
+    y = "Average Value (mg/dL)"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+# PCA on Lipid Variables
+
+Standardise variables (`center = TRUE, scale. = TRUE`) before running `prcomp()` so cholesterol and triglycerides do not overpower smaller-scale markers[cite: 1].
+
+```{r pca-lipids, eval = FALSE}
+df_pca <- nhanes_comparison_data |>
+  select(gender, total_cholesterol, hdl_cholesterol, triglycerides, ldl_calculated) |>
+  drop_na()
+
+pca_results <- prcomp(df_pca[, -1], center = TRUE, scale. = TRUE)
+summary(pca_results)
+
+pca_df <- as.data.frame(pca_results$x)
+pca_df$Sex <- df_pca$gender
+
+ggplot(pca_df, aes(x = PC1, y = PC2, colour = Sex)) +
+  geom_point(alpha = 0.2) +
+  stat_ellipse(level = 0.95, linewidth = 1) +
+  scale_colour_viridis_d(option = "D", labels = c("F" = "Female", "M" = "Male")) +
+  theme_minimal() +
+  labs(
+    title = "PCA of NHANES Lipid Profiles by Sex",
+    x = "PC1",
+    y = "PC2"
+  )
+```
