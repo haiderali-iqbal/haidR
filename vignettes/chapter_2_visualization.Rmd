@@ -18,7 +18,7 @@ knitr::opts_chunk$set(
 
 Summary tables hide structure. In endurance and clinical datasets, distributions are often skewed, sample sizes differ sharply between groups, and repeated observations from the same athlete or participant can distort a naive chart.
 
-This chapter follows the plotting workflow from `Updated_Code_Wk19.qmd` using `ggplot2` and `viridisLite` (which uses colourblind-friendly palettes).
+This chapter follows the plotting workflow from the original file that these snippets are sourced from, using `ggplot2` and `viridisLite` (which uses colourblind-friendly palettes).
 
 ```{r packages}
 library(tidyverse)
